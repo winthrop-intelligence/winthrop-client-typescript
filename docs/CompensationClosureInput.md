@@ -7,6 +7,9 @@
 Name | Type
 ------------ | -------------
 `reason` | string
+`expectedCompensationId` | number
+`expectedPositionId` | number
+`expectedNote` | string
 `note` | string
 `expectedStatus` | string
 
@@ -18,6 +21,9 @@ import type { CompensationClosureInput } from '@winthrop-intelligence/winthrop-c
 // TODO: Update the object below with actual values
 const example = {
   "reason": null,
+  "expectedCompensationId": null,
+  "expectedPositionId": null,
+  "expectedNote": null,
   "note": Not employed. Joined UMES June 2026.,
   "expectedStatus": null,
 } satisfies CompensationClosureInput
