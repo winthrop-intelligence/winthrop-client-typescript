@@ -96,7 +96,7 @@ example().catch(console.error);
 
 ## createPendingContract
 
-> CreatePendingContract201Response createPendingContract(coachId, fileSignedId, file, sourceDriveFileId, expectedSha256, driveId, text, contractTerms, changeNote)
+> CreatePendingContract201Response createPendingContract(coachId, fileSignedId, file, sourceDriveFileId, expectedSha256, driveId, schoolId, text, contractTerms, changeNote)
 
 
 
@@ -134,6 +134,8 @@ async function example() {
     expectedSha256: expectedSha256_example,
     // string | Optional original Google Drive id of the source document, the contract\\\'s deduplication identity; must be unique for the coach. Independent of source_drive_file_id, which may be a different (final) Drive file. (optional)
     driveId: driveId_example,
+    // number | Optional (WINAD-10751). The school the contract PDF is filed under. Without it the coach\\\'s current school is used. A coach with no position this season has no current school, so school_id is then required; without it the upload is refused with 422 (errors.school_id). An unknown school is refused with 422 (errors.school_id, \\\"was not found\\\"). (optional)
+    schoolId: 56,
     // string | Optional Mistral markdown already produced for this PDF, pages separated by a form feed line (\\\"\\\\n\\\\f\\\\n\\\"). When present it is stored as the contract text and no automatic OCR is queued; when absent one automatic OCR job is queued. (optional)
     text: text_example,
     // string | Optional structured terms read from the contract, as a JSON-encoded ContractTerms object (see PATCH /raw_contracts/{id}/contract_terms). Stored on the RawContract in the same transaction; an invalid document refuses the upload with errors keyed contract_terms, contract_terms.schema, contract_terms.source.run_id, and so on. Accepted from service (client-credentials) tokens like the rest of the upload; the audit version then records no person. (optional)
@@ -165,6 +167,7 @@ example().catch(console.error);
 | **sourceDriveFileId** | `string` | Google Drive file id of the PDF to download (not a URL; an id with a slash, a dot or a scheme is refused). Exactly one of file and source_drive_file_id is required, and expected_sha256 goes with it. NOT the deduplication id, see drive_id. | [Optional] [Defaults to `undefined`] |
 | **expectedSha256** | `string` | SHA-256 (64 hexadecimal characters, any case) of the PDF that was reviewed. Required with source_drive_file_id, refused with file. The request is refused with checksum_mismatch when the downloaded bytes hash differently. | [Optional] [Defaults to `undefined`] |
 | **driveId** | `string` | Optional original Google Drive id of the source document, the contract\\\&#39;s deduplication identity; must be unique for the coach. Independent of source_drive_file_id, which may be a different (final) Drive file. | [Optional] [Defaults to `undefined`] |
+| **schoolId** | `number` | Optional (WINAD-10751). The school the contract PDF is filed under. Without it the coach\\\&#39;s current school is used. A coach with no position this season has no current school, so school_id is then required; without it the upload is refused with 422 (errors.school_id). An unknown school is refused with 422 (errors.school_id, \\\&quot;was not found\\\&quot;). | [Optional] [Defaults to `undefined`] |
 | **text** | `string` | Optional Mistral markdown already produced for this PDF, pages separated by a form feed line (\\\&quot;\\\\n\\\\f\\\\n\\\&quot;). When present it is stored as the contract text and no automatic OCR is queued; when absent one automatic OCR job is queued. | [Optional] [Defaults to `undefined`] |
 | **contractTerms** | `string` | Optional structured terms read from the contract, as a JSON-encoded ContractTerms object (see PATCH /raw_contracts/{id}/contract_terms). Stored on the RawContract in the same transaction; an invalid document refuses the upload with errors keyed contract_terms, contract_terms.schema, contract_terms.source.run_id, and so on. Accepted from service (client-credentials) tokens like the rest of the upload; the audit version then records no person. | [Optional] [Defaults to `undefined`] |
 | **changeNote** | `string` | Optional. Why this change is being made, for the internal audit history. It is stored on every audit version this write creates, the records it saves as side effects included, and read back through GET /contract_history. At most 500 characters after trimming; blank is the same as omitted; a value that is not text (a NUL character included) or is longer is refused with 422 (errors.change_note) before anything is written. Never returned by the write. | [Optional] [Defaults to `undefined`] |

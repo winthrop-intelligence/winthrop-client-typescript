@@ -7,6 +7,7 @@
 Name | Type
 ------------ | -------------
 `uploadedData` | Blob
+`schoolId` | number
 
 ## Example
 
@@ -16,6 +17,7 @@ import type { CreateAdminContractRequestRawContract } from '@winthrop-intelligen
 // TODO: Update the object below with actual values
 const example = {
   "uploadedData": null,
+  "schoolId": null,
 } satisfies CreateAdminContractRequestRawContract
 
 console.log(example)

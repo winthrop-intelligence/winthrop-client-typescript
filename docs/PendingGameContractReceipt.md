@@ -9,7 +9,7 @@ Name | Type
 `status` | string
 `schemaVersion` | string
 `rawContractId` | number
-`occurrences` | [Array&lt;PendingGameContractReceiptOccurrencesInner&gt;](PendingGameContractReceiptOccurrencesInner.md)
+`occurrences` | [Array&lt;PendingGameContractReceiptOccurrence&gt;](PendingGameContractReceiptOccurrence.md)
 
 ## Example
 

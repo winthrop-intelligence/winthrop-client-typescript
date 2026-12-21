@@ -563,6 +563,8 @@ docs/CreateDeskRequestRequest.md
 docs/CreateFavorite201Response.md
 docs/CreateFavoriteRequest.md
 docs/CreateFavoritesCategoryRequest.md
+docs/CreateFirstRequestedItemNoteRequest.md
+docs/CreateFirstRequestedItemNoteRequestRiNote.md
 docs/CreateFoiaRequestBuilderRequest.md
 docs/CreateFoiaRequestBuilderRequestFoiaRequestBuilder.md
 docs/CreateFoiaRequestRequest.md
@@ -975,6 +977,8 @@ docs/HumanOverrideRequestJobPost.md
 docs/HumanOverrideResult.md
 docs/IdName.md
 docs/IncomeReport.md
+docs/IncomeReportAttachFileConflict.md
+docs/IncomeReportAttachedFile.md
 docs/IncomeReportCollection.md
 docs/IncomeReportCreate.md
 docs/IncomeReportInput.md
@@ -1066,9 +1070,11 @@ docs/PendingGameContract.md
 docs/PendingGameContractCollection.md
 docs/PendingGameContractErrorsResponse.md
 docs/PendingGameContractReceipt.md
-docs/PendingGameContractReceiptOccurrencesInner.md
+docs/PendingGameContractReceiptOccurrence.md
 docs/PendingGameContractSkip.md
 docs/PendingGameContractSkipSkip.md
+docs/PendingGameContractState.md
+docs/PendingGameContractStateReceipt.md
 docs/PendingGameContractWrite.md
 docs/PendingGameContractWriteExpectedGamesInner.md
 docs/PendingGameContractWriteGameContract.md
@@ -1137,6 +1143,8 @@ docs/RecruitingPositionEntry.md
 docs/RegenerateRawContractOcrText200Response.md
 docs/RegenerateRawContractPdf200Response.md
 docs/RemoteJobPost.md
+docs/ReplacePendingRequestedItemRiNoteRequest.md
+docs/ReplacePendingRequestedItemRiNoteRequestRiNote.md
 docs/ReportingApi.md
 docs/RequestedItem.md
 docs/RequestedItemCollection.md
@@ -1290,6 +1298,7 @@ docs/UpdateAdminConferencesRequest.md
 docs/UpdateAdminConferencesRequestConference.md
 docs/UpdateAdminConferenceshipsRequest.md
 docs/UpdateAdminConferenceshipsRequestConferenceship.md
+docs/UpdateAdminContractRequestRawContract.md
 docs/UpdateAdminDealRequest.md
 docs/UpdateAdminDealRequestDeal.md
 docs/UpdateAdminDealRequestDealRawContractAttributes.md
@@ -1971,6 +1980,8 @@ src/models/CreateDeskRequestRequest.ts
 src/models/CreateFavorite201Response.ts
 src/models/CreateFavoriteRequest.ts
 src/models/CreateFavoritesCategoryRequest.ts
+src/models/CreateFirstRequestedItemNoteRequest.ts
+src/models/CreateFirstRequestedItemNoteRequestRiNote.ts
 src/models/CreateFoiaRequestBuilderRequest.ts
 src/models/CreateFoiaRequestBuilderRequestFoiaRequestBuilder.ts
 src/models/CreateFoiaRequestRequest.ts
@@ -2378,6 +2389,8 @@ src/models/HumanOverrideRequestJobPost.ts
 src/models/HumanOverrideResult.ts
 src/models/IdName.ts
 src/models/IncomeReport.ts
+src/models/IncomeReportAttachFileConflict.ts
+src/models/IncomeReportAttachedFile.ts
 src/models/IncomeReportCollection.ts
 src/models/IncomeReportCreate.ts
 src/models/IncomeReportInput.ts
@@ -2467,9 +2480,11 @@ src/models/PendingGameContract.ts
 src/models/PendingGameContractCollection.ts
 src/models/PendingGameContractErrorsResponse.ts
 src/models/PendingGameContractReceipt.ts
-src/models/PendingGameContractReceiptOccurrencesInner.ts
+src/models/PendingGameContractReceiptOccurrence.ts
 src/models/PendingGameContractSkip.ts
 src/models/PendingGameContractSkipSkip.ts
+src/models/PendingGameContractState.ts
+src/models/PendingGameContractStateReceipt.ts
 src/models/PendingGameContractWrite.ts
 src/models/PendingGameContractWriteExpectedGamesInner.ts
 src/models/PendingGameContractWriteGameContract.ts
@@ -2536,6 +2551,8 @@ src/models/RecruitingPositionEntry.ts
 src/models/RegenerateRawContractOcrText200Response.ts
 src/models/RegenerateRawContractPdf200Response.ts
 src/models/RemoteJobPost.ts
+src/models/ReplacePendingRequestedItemRiNoteRequest.ts
+src/models/ReplacePendingRequestedItemRiNoteRequestRiNote.ts
 src/models/RequestedItem.ts
 src/models/RequestedItemCollection.ts
 src/models/RequestedItemNote.ts
@@ -2686,6 +2703,7 @@ src/models/UpdateAdminConferencesRequest.ts
 src/models/UpdateAdminConferencesRequestConference.ts
 src/models/UpdateAdminConferenceshipsRequest.ts
 src/models/UpdateAdminConferenceshipsRequestConferenceship.ts
+src/models/UpdateAdminContractRequestRawContract.ts
 src/models/UpdateAdminDealRequest.ts
 src/models/UpdateAdminDealRequestDeal.ts
 src/models/UpdateAdminDealRequestDealRawContractAttributes.ts

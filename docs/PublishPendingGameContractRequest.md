@@ -8,6 +8,7 @@ Name | Type
 ------------ | -------------
 `rawContractId` | number
 `expectedSha256` | string
+`expectedSchoolId` | number
 `occurrences` | [Array&lt;PublishPendingGameContractRequestOccurrencesInner&gt;](PublishPendingGameContractRequestOccurrencesInner.md)
 
 ## Example
@@ -19,6 +20,7 @@ import type { PublishPendingGameContractRequest } from '@winthrop-intelligence/w
 const example = {
   "rawContractId": null,
   "expectedSha256": null,
+  "expectedSchoolId": null,
   "occurrences": null,
 } satisfies PublishPendingGameContractRequest
 

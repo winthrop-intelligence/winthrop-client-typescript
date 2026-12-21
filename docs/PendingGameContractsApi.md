@@ -6,6 +6,7 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 |------------- | ------------- | -------------|
 | [**createPendingGameContract**](PendingGameContractsApi.md#creatependinggamecontract) | **POST** /api/v1/pending_game_contracts |  |
 | [**deletePendingGameContract**](PendingGameContractsApi.md#deletependinggamecontract) | **DELETE** /api/v1/pending_game_contracts/{raw_contractId} |  |
+| [**getPendingGameContractReceipt**](PendingGameContractsApi.md#getpendinggamecontractreceipt) | **GET** /api/v1/pending_game_contracts/{raw_contractId}/receipt |  |
 | [**getPendingGameContracts**](PendingGameContractsApi.md#getpendinggamecontracts) | **GET** /api/v1/pending_game_contracts |  |
 | [**publishPendingGameContract**](PendingGameContractsApi.md#publishpendinggamecontractoperation) | **POST** /api/v1/pending_game_contracts/{raw_contractId}/publish |  |
 
@@ -111,11 +112,11 @@ example().catch(console.error);
 
 ## deletePendingGameContract
 
-> deletePendingGameContract(rawContractId, expectedSha256)
+> deletePendingGameContract(rawContractId, expectedSha256, expectedSchoolId)
 
 
 
-Delete a pending guarantee PDF (cruft or a duplicate) and its stored file (WINAD-10815). The request carries &#x60;expected_sha256&#x60; (query or body), the digest of the PDF the caller reviewed. Inside the deletion transaction WinAD rechecks that the document is a GAME RawContract, still pending and that its stored PDF has that digest, and refuses on any mismatch, so a replacement PDF filed under the id and a PDF published a moment ago both survive. A document with GameContracts or used by another record is never deleted. Requires winad_write and a manage-level user. 
+Delete a pending guarantee PDF (cruft or a duplicate) and its stored file (WINAD-10815). The request carries &#x60;expected_sha256&#x60; (query or body), the digest of the PDF the caller reviewed, and optionally &#x60;expected_school_id&#x60; (WINAD-10822), the school it was reviewed for. Inside the deletion transaction WinAD rechecks that the document is a GAME RawContract, still pending, that its stored PDF has that digest and, when sent, that its school_id equals &#x60;expected_school_id&#x60; (a PDF with no school never matches), and refuses on any mismatch, so a replacement PDF filed under the id and a PDF published a moment ago both survive. A document with GameContracts or used by another record is never deleted. Requires winad_write and a manage-level user. 
 
 ### Example
 
@@ -141,6 +142,8 @@ async function example() {
     rawContractId: 56,
     // string
     expectedSha256: expectedSha256_example,
+    // number | The school the PDF was reviewed for. When sent it must equal the PDF\'s school_id, else 422 with code `school_mismatch`. (optional)
+    expectedSchoolId: 56,
   } satisfies DeletePendingGameContractRequest;
 
   try {
@@ -162,6 +165,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **rawContractId** | `number` |  | [Defaults to `undefined`] |
 | **expectedSha256** | `string` |  | [Defaults to `undefined`] |
+| **expectedSchoolId** | `number` | The school the PDF was reviewed for. When sent it must equal the PDF\&#39;s school_id, else 422 with code &#x60;school_mismatch&#x60;. | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -183,7 +187,83 @@ example().catch(console.error);
 | **204** | Deleted. |  -  |
 | **401** | Unauthorized |  -  |
 | **403** | Forbidden |  -  |
-| **422** | Not a pending GAME PDF, a malformed digest (&#x60;errors.expected_sha256&#x60;), a digest that does not match the stored PDF (code &#x60;checksum_mismatch&#x60;) or a PDF another record uses. Nothing was deleted. |  -  |
+| **422** | Not a pending GAME PDF, a malformed digest (&#x60;errors.expected_sha256&#x60;), a digest that does not match the stored PDF (code &#x60;checksum_mismatch&#x60;), an invalid &#x60;expected_school_id&#x60; (code &#x60;invalid_input&#x60;), a school that does not match (code &#x60;school_mismatch&#x60;) or a PDF another record uses. Nothing was deleted. |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## getPendingGameContractReceipt
+
+> PendingGameContractState getPendingGameContractReceipt(rawContractId)
+
+
+
+Read-only state and receipt of a guarantee (GAME) PDF (WINAD-10822), for recovering a lost publish response. Never writes and never clears pending. &#x60;receipt&#x60; is null while the PDF is still pending, otherwise the stored receipt exactly as the publish returned it (without &#x60;status&#x60;; &#x60;request_sha256&#x60; is never returned). &#x60;game_intake_state&#x60; is &#x60;pending&#x60;, &#x60;internal_only&#x60; (published with skips only) or null (published with at least one write, or an ordinary document). Requires winad_read and a manage-level user. 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  PendingGameContractsApi,
+} from '@winthrop-intelligence/winthrop-client-typescript';
+import type { GetPendingGameContractReceiptRequest } from '@winthrop-intelligence/winthrop-client-typescript';
+
+async function example() {
+  console.log("🚀 Testing @winthrop-intelligence/winthrop-client-typescript SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKey
+    apiKey: "YOUR API KEY",
+    // To configure OAuth2 access token for authorization: Oauth2 application
+    accessToken: "YOUR ACCESS TOKEN",
+  });
+  const api = new PendingGameContractsApi(config);
+
+  const body = {
+    // number
+    rawContractId: 56,
+  } satisfies GetPendingGameContractReceiptRequest;
+
+  try {
+    const data = await api.getPendingGameContractReceipt(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **rawContractId** | `number` |  | [Defaults to `undefined`] |
+
+### Return type
+
+[**PendingGameContractState**](PendingGameContractState.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [Oauth2 application](../README.md#Oauth2-application)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The state and the stored receipt. |  -  |
+| **401** | Unauthorized |  -  |
+| **403** | Forbidden |  -  |
+| **404** | No GAME document with this id. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -278,7 +358,7 @@ example().catch(console.error);
 
 
 
-Publish a pending guarantee PDF (WINAD-10815) in ONE transaction: one GameContract per written occurrence, each linked to its existing Game(s), and pending cleared. It uses the RawContract that already exists (no second upload). The body is the per-occurrence plan of POST /game_contracts/apply (&#x60;game_ids&#x60;, &#x60;expected_games&#x60;, &#x60;game_contract&#x60;, with &#x60;occurrence_id&#x60; for &#x60;action_id&#x60;) plus the source binding &#x60;raw_contract_id&#x60; (must equal the path id) and &#x60;expected_sha256&#x60; (the stored PDF\&#39;s digest). The Game snapshot also carries &#x60;neutral&#x60;, rechecked in the transaction. &#x60;game_contract.verified&#x60; is optional and may only be false: published rows stay unverified.  &#x60;occurrences&#x60; lists every reviewed occurrence of the PDF, non-empty with unique &#x60;occurrence_id&#x60;s, each exactly one disposition: a write (&#x60;game_ids&#x60;, &#x60;expected_games&#x60;, &#x60;game_contract&#x60;) or &#x60;skip&#x60; with a &#x60;reason&#x60;. The client guarantees the list is complete against the PDF; the server cannot know the true count. A write needs an existing Game (creating one while publishing awaits WINAD-10376: until then a write with a missing Game is refused with 409 and the PDF stays pending); a skip needs none. A PDF where every occurrence is skipped is valid: it creates no rows, is marked processed and stays internal-only to customers. A PDF with at least one write becomes customer-visible through its GameContracts. Linking a Game keeps the standard side effects, including marking its FOIA requested items received.  Under the RawContract\&#39;s row lock WinAD rechecks that it is still a pending GAME PDF with the stored digest, and under the Games\&#39; locks that each still matches its snapshot (&#x60;neutral&#x60; included) and has no GameContract. Any refusal writes nothing and leaves the PDF pending. The receipt (RawContract id and, per occurrence, the occurrence id with the Game and GameContract ids, or the approved skip reason) is stored in the same transaction: an identical retry returns the original receipt (&#x60;status: already_published&#x60;) and writes nothing; a different request for a published PDF is refused. Requires winad_write and a manage-level user. 
+Publish a pending guarantee PDF (WINAD-10815) in ONE transaction: one GameContract per written occurrence, each linked to its existing Game(s), and pending cleared. It uses the RawContract that already exists (no second upload). The body is the per-occurrence plan of POST /game_contracts/apply (&#x60;game_ids&#x60;, &#x60;expected_games&#x60;, &#x60;game_contract&#x60;, with &#x60;occurrence_id&#x60; for &#x60;action_id&#x60;) plus the source binding &#x60;raw_contract_id&#x60; (must equal the path id) and &#x60;expected_sha256&#x60; (the stored PDF\&#39;s digest) and the optional &#x60;expected_school_id&#x60; (WINAD-10822, a positive integer; omit it only until the caller sends it). The Game snapshot also carries &#x60;neutral&#x60;, rechecked in the transaction. &#x60;game_contract.verified&#x60; is optional and may only be false: published rows stay unverified.  &#x60;occurrences&#x60; lists every reviewed occurrence of the PDF, non-empty with unique &#x60;occurrence_id&#x60;s, each exactly one disposition: a write (&#x60;game_ids&#x60;, &#x60;expected_games&#x60;, &#x60;game_contract&#x60;) or &#x60;skip&#x60; with a &#x60;reason&#x60;. The client guarantees the list is complete against the PDF; the server cannot know the true count. A write needs an existing Game (creating one while publishing awaits WINAD-10376: until then a write with a missing Game is refused with 409 and the PDF stays pending); a skip needs none. A PDF where every occurrence is skipped is valid: it creates no rows, is marked processed and stays internal-only to customers. A PDF with at least one write becomes customer-visible through its GameContracts. Linking a Game keeps the standard side effects, including marking its FOIA requested items received.  Under the RawContract\&#39;s row lock WinAD rechecks that it is still a pending GAME PDF with the stored digest and, when &#x60;expected_school_id&#x60; is sent, that its school_id equals it (a PDF with no school never matches; 422 with code &#x60;school_mismatch&#x60;, so a PDF moved to another school between review and publish is refused), and under the Games\&#39; locks that each still matches its snapshot (&#x60;neutral&#x60; included) and has no GameContract. Any refusal writes nothing and leaves the PDF pending. The receipt (RawContract id and, per occurrence, the occurrence id with the Game and GameContract ids, or the approved skip reason) is stored in the same transaction: an identical retry returns the original receipt (&#x60;status: already_published&#x60;) and writes nothing; an identical retry (&#x60;expected_school_id&#x60; is part of the request digest) is answered before the school check. A different request for a published PDF is refused. Requires winad_write and a manage-level user. 
 
 ### Example
 
@@ -347,7 +427,7 @@ example().catch(console.error);
 | **401** | Unauthorized |  -  |
 | **403** | Forbidden |  -  |
 | **409** | A Game changed after review (including &#x60;neutral&#x60;), already has a GameContract or does not exist. Nothing was written. |  -  |
-| **422** | Invalid body, a PDF that is not pending or whose digest changed, or a GameContract the model refuses. Nothing was written and the PDF is still pending. |  -  |
+| **422** | Invalid body (including an &#x60;expected_school_id&#x60; that is not a positive integer), a PDF that is not pending, whose digest changed (code &#x60;checksum_mismatch&#x60;) or whose school differs from &#x60;expected_school_id&#x60; (code &#x60;school_mismatch&#x60;), or a GameContract the model refuses. Nothing was written and the PDF is still pending. |  -  |
 | **503** | The automation actor used for the audit trail is unavailable. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)

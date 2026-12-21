@@ -6,6 +6,7 @@
 
 Name | Type
 ------------ | -------------
+`replacementVersion` | string
 `id` | number
 `requestedItemId` | number
 `note` | string
@@ -20,6 +21,7 @@ import type { RequestedItemNote } from '@winthrop-intelligence/winthrop-client-t
 
 // TODO: Update the object below with actual values
 const example = {
+  "replacementVersion": null,
   "id": 1,
   "requestedItemId": 2,
   "note": Received employment contract.,
