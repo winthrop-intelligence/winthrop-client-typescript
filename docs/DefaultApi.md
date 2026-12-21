@@ -5,6 +5,7 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 | Method | HTTP request | Description |
 |------------- | ------------- | -------------|
 | [**archiveAdminFoiaLabels**](DefaultApi.md#archiveadminfoialabels) | **POST** /api/v1/admin/foia_labels/{id}/archive |  |
+| [**attachIncomeReportFile**](DefaultApi.md#attachincomereportfile) | **POST** /api/v1/income_reports/{incomeReportId}/attach_file |  |
 | [**averageConferenceComp**](DefaultApi.md#averageconferencecomp) | **GET** /api/v1/compensations/average_conference_comp |  |
 | [**averageDivisionComp**](DefaultApi.md#averagedivisioncomp) | **GET** /api/v1/compensations/average_division_comp |  |
 | [**averageSchoolComp**](DefaultApi.md#averageschoolcomp) | **GET** /api/v1/compensations/average_school_comp |  |
@@ -86,6 +87,7 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 | [**createDeskRequest**](DefaultApi.md#createdeskrequestoperation) | **POST** /api/v1/desk_requests |  |
 | [**createFavorite**](DefaultApi.md#createfavoriteoperation) | **POST** /api/v1/favorites |  |
 | [**createFavoritesCategory**](DefaultApi.md#createfavoritescategoryoperation) | **POST** /api/v1/favorites_categories |  |
+| [**createFirstRequestedItemNote**](DefaultApi.md#createfirstrequesteditemnoteoperation) | **POST** /api/v1/requested_items/{requestedItemId}/ri_note/create_if_blank |  |
 | [**createFoiaLabel**](DefaultApi.md#createfoialabel) | **POST** /api/v1/foia_labels |  |
 | [**createFoiaRequest**](DefaultApi.md#createfoiarequest) | **POST** /api/v1/foia_requests |  |
 | [**createFoiaRequestFollowupSentEvent**](DefaultApi.md#createfoiarequestfollowupsentevent) | **POST** /api/v1/admin/foia_requests/{foiaRequestId}/followup_sent_events | Record a sent FOIA follow-up |
@@ -541,6 +543,7 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 | [**regenerateRawContractPdf**](DefaultApi.md#regeneraterawcontractpdf) | **POST** /api/v1/raw_contracts/{raw_contractId}/regenerate_pdf |  |
 | [**removeAdminConferenceSchool**](DefaultApi.md#removeadminconferenceschool) | **DELETE** /api/v1/admin/conferences/{id}/remove_school |  |
 | [**removeAdminUserIntercollegiateAuthorization**](DefaultApi.md#removeadminuserintercollegiateauthorization) | **DELETE** /api/v1/admin/users/{id}/remove_intercollegiate_authorization |  |
+| [**replacePendingRequestedItemRiNote**](DefaultApi.md#replacependingrequesteditemrinoteoperation) | **PATCH** /api/v1/requested_items/{requestedItemId}/ri_note/replace_pending |  |
 | [**resolveFrsExport**](DefaultApi.md#resolvefrsexport) | **POST** /api/v1/frs_exports/resolve |  |
 | [**restoreAdminDeskReport**](DefaultApi.md#restoreadmindeskreport) | **POST** /api/v1/admin/desk_reports/{uuid}/restore |  |
 | [**retryFrsExport**](DefaultApi.md#retryfrsexport) | **POST** /api/v1/frs_exports/{frsExportId}/retry |  |
@@ -722,6 +725,99 @@ example().catch(console.error);
 | **401** | Unauthorized |  -  |
 | **403** | Forbidden - user is not a super admin |  -  |
 | **404** | Not Found |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## attachIncomeReportFile
+
+> IncomeReportAttachedFile attachIncomeReportFile(incomeReportId, file, expectedCoachId, expectedYear, schoolId, changeNote)
+
+
+
+Attach an Outside Income PDF to an existing income report that has no document yet (WINAD-10844), in one guarded write: the PDF is filed as a COACH RawContract under &#x60;school_id&#x60; and linked to the report, which is set to Complete. Use it when a coach\&#39;s outside-income disclosure arrives after WinAD already holds the report for that coach and year; POST /raw_contracts followed by PATCH /income_reports/{incomeReportId} is the two-step alternative this replaces.  Send multipart/form-data with the PDF as &#x60;file&#x60;, the coach and year the caller expects the report to have (&#x60;expected_coach_id&#x60;, &#x60;expected_year&#x60;) and the school the disclosure came from (&#x60;school_id&#x60;). The file must really be a PDF (its bytes are checked, not its name or declared type) and its name at most 255 characters, as for POST /raw_contracts. There is no size limit of our own: the API gateway\&#39;s request limit applies.  The inputs and the PDF are checked first (422). The report row is then locked and read again, and the write is refused with 409 and a machine-readable &#x60;code&#x60; when the report\&#39;s coach is not &#x60;expected_coach_id&#x60; (&#x60;coach_mismatch&#x60;), its year is not &#x60;expected_year&#x60; (&#x60;year_mismatch&#x60;), it already has a document (&#x60;already_attached&#x60;), or it already holds an amount (&#x60;outside_income_cents&#x60;, 0 included: 0 means the form says no income) or a reporting period (&#x60;figures_present&#x60;): linking a document clears both (WINAD-10749), so they are protected rather than overwritten. A competing or repeated request waits for the first one and is then refused with &#x60;already_attached&#x60;, so the first attachment is kept. Any refusal or error leaves no RawContract, file or attachment behind.  The write changes only the report (raw_contract_id, contract_status_id) and its new document; it does not touch FOIA requested items. Verify the response (&#x60;raw_contract_id&#x60; set, &#x60;contract_status&#x60; COMPLETE) before marking the matching Outside Income requested item received. The document is a COACH one, so its text extraction is queued as for any coach upload. Both rows are recorded in the audit history with the acting user (none for a client-credentials token), the API client and the optional change_note. Requires the winad_write scope and an admin user (super admin or a user-less service token). 
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DefaultApi,
+} from '@winthrop-intelligence/winthrop-client-typescript';
+import type { AttachIncomeReportFileRequest } from '@winthrop-intelligence/winthrop-client-typescript';
+
+async function example() {
+  console.log("🚀 Testing @winthrop-intelligence/winthrop-client-typescript SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKey
+    apiKey: "YOUR API KEY",
+    // To configure OAuth2 access token for authorization: Oauth2 application
+    accessToken: "YOUR ACCESS TOKEN",
+  });
+  const api = new DefaultApi(config);
+
+  const body = {
+    // number | ID of the income report to attach the PDF to
+    incomeReportId: 56,
+    // Blob | The Outside Income PDF
+    file: BINARY_DATA_HERE,
+    // number | The coach the caller expects the report to belong to. A different coach is refused with 409 (code coach_mismatch).
+    expectedCoachId: 56,
+    // number | The year the caller expects the report to have (season end year). A different year is refused with 409 (code year_mismatch).
+    expectedYear: 56,
+    // number | The school the disclosure came from; the filed document is stored under it. A missing value, one that is not a whole number or a school that does not exist is refused with 422 (errors.school_id).
+    schoolId: 56,
+    // string | Optional. Why this change is being made, for the internal audit history. It is stored on every audit version this write creates. At most 500 characters after trimming; blank is the same as omitted; a value that is not text (a NUL character included) or is longer is refused with 422 (errors.change_note) before anything is written. Never returned by the write. (optional)
+    changeNote: changeNote_example,
+  } satisfies AttachIncomeReportFileRequest;
+
+  try {
+    const data = await api.attachIncomeReportFile(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **incomeReportId** | `number` | ID of the income report to attach the PDF to | [Defaults to `undefined`] |
+| **file** | `Blob` | The Outside Income PDF | [Defaults to `undefined`] |
+| **expectedCoachId** | `number` | The coach the caller expects the report to belong to. A different coach is refused with 409 (code coach_mismatch). | [Defaults to `undefined`] |
+| **expectedYear** | `number` | The year the caller expects the report to have (season end year). A different year is refused with 409 (code year_mismatch). | [Defaults to `undefined`] |
+| **schoolId** | `number` | The school the disclosure came from; the filed document is stored under it. A missing value, one that is not a whole number or a school that does not exist is refused with 422 (errors.school_id). | [Defaults to `undefined`] |
+| **changeNote** | `string` | Optional. Why this change is being made, for the internal audit history. It is stored on every audit version this write creates. At most 500 characters after trimming; blank is the same as omitted; a value that is not text (a NUL character included) or is longer is refused with 422 (errors.change_note) before anything is written. Never returned by the write. | [Optional] [Defaults to `undefined`] |
+
+### Return type
+
+[**IncomeReportAttachedFile**](IncomeReportAttachedFile.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [Oauth2 application](../README.md#Oauth2-application)
+
+### HTTP request headers
+
+- **Content-Type**: `multipart/form-data`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | The PDF was filed and linked; the report is returned with its document id and status |  -  |
+| **401** | Unauthorized |  -  |
+| **403** | Forbidden. The token lacks the winad_write OAuth scope or the user is not an admin. |  -  |
+| **404** | Not Found. No income report with this id, or one the caller may not see. |  -  |
+| **409** | The report is not the one expected, or already holds what the attachment would replace. Nothing was written. |  -  |
+| **422** | The request was refused before anything was written (errors.file for a missing or non-PDF file, a file name longer than 255 characters or with a NUL character or bytes that are not UTF-8; errors.expected_coach_id, errors.expected_year or errors.school_id for a missing value (\&quot;is required\&quot;) or one that is not a whole number (\&quot;must be a whole number\&quot;); errors.school_id \&quot;was not found\&quot; for an unknown school; errors.change_note). |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -3137,7 +3233,7 @@ example().catch(console.error);
 | **401** | Unauthorized |  -  |
 | **403** | Forbidden - user is not a super admin |  -  |
 | **404** | Coach not found |  -  |
-| **422** | Validation errors |  -  |
+| **422** | Validation errors. A PDF without a school is refused with errors.school_id when the coach has no position this season and no school_id was sent, or for a school that does not exist (\&quot;was not found\&quot;). Nothing is created. |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -4257,7 +4353,7 @@ async function example() {
     changeNote: changeNote_example,
     // CreateAdminIncomeReportRequestIncomeReport (optional)
     incomeReport: ...,
-    // CreateAdminContractRequestRawContract (optional)
+    // UpdateAdminContractRequestRawContract (optional)
     rawContract: ...,
   } satisfies CreateAdminIncomeReportRequest;
 
@@ -4280,7 +4376,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **changeNote** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **incomeReport** | [CreateAdminIncomeReportRequestIncomeReport](CreateAdminIncomeReportRequestIncomeReport.md) |  | [Optional] [Defaults to `undefined`] |
-| **rawContract** | [CreateAdminContractRequestRawContract](CreateAdminContractRequestRawContract.md) |  | [Optional] [Defaults to `undefined`] |
+| **rawContract** | [UpdateAdminContractRequestRawContract](UpdateAdminContractRequestRawContract.md) |  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -5662,7 +5758,7 @@ async function example() {
   const body = {
     // CreateTerminationAgreementRequestTerminationAgreement
     terminationAgreement: ...,
-    // CreateAdminContractRequestRawContract (optional)
+    // UpdateAdminContractRequestRawContract (optional)
     rawContract: ...,
   } satisfies CreateAdminTerminationAgreementRequest;
 
@@ -5684,7 +5780,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **terminationAgreement** | [CreateTerminationAgreementRequestTerminationAgreement](CreateTerminationAgreementRequestTerminationAgreement.md) |  | [Defaults to `undefined`] |
-| **rawContract** | [CreateAdminContractRequestRawContract](CreateAdminContractRequestRawContract.md) |  | [Optional] [Defaults to `undefined`] |
+| **rawContract** | [UpdateAdminContractRequestRawContract](UpdateAdminContractRequestRawContract.md) |  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -7010,6 +7106,88 @@ example().catch(console.error);
 | **201** | Category created |  -  |
 | **401** | Unauthorized |  -  |
 | **422** | Validation error |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## createFirstRequestedItemNote
+
+> RequestedItemNoteResponse createFirstRequestedItemNote(requestedItemId, createFirstRequestedItemNoteRequest)
+
+
+
+Create the first note on the reviewed Pending Compensation item only if no note or contract exists.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DefaultApi,
+} from '@winthrop-intelligence/winthrop-client-typescript';
+import type { CreateFirstRequestedItemNoteOperationRequest } from '@winthrop-intelligence/winthrop-client-typescript';
+
+async function example() {
+  console.log("🚀 Testing @winthrop-intelligence/winthrop-client-typescript SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKey
+    apiKey: "YOUR API KEY",
+    // To configure OAuth2 access token for authorization: Oauth2 application
+    accessToken: "YOUR ACCESS TOKEN",
+  });
+  const api = new DefaultApi(config);
+
+  const body = {
+    // number
+    requestedItemId: 56,
+    // CreateFirstRequestedItemNoteRequest
+    createFirstRequestedItemNoteRequest: ...,
+  } satisfies CreateFirstRequestedItemNoteOperationRequest;
+
+  try {
+    const data = await api.createFirstRequestedItemNote(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **requestedItemId** | `number` |  | [Defaults to `undefined`] |
+| **createFirstRequestedItemNoteRequest** | [CreateFirstRequestedItemNoteRequest](CreateFirstRequestedItemNoteRequest.md) |  | |
+
+### Return type
+
+[**RequestedItemNoteResponse**](RequestedItemNoteResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [Oauth2 application](../README.md#Oauth2-application)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **201** | The first note was created |  -  |
+| **401** | Unauthorized |  -  |
+| **403** | Forbidden |  -  |
+| **404** | Record not found |  -  |
+| **409** | The reviewed item is no longer eligible or a competing change occurred |  -  |
+| **422** | Invalid first note or reviewed identity |  -  |
+| **503** | System notes author was not found |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -40370,7 +40548,7 @@ This endpoint does not need any parameter.
 
 ## markAdminFoiaRequestProcessedFollowup
 
-> markAdminFoiaRequestProcessedFollowup(id, observedCycleKey)
+> markAdminFoiaRequestProcessedFollowup(id, sentOn, observedCycleKey)
 
 
 
@@ -40398,6 +40576,8 @@ async function example() {
   const body = {
     // number
     id: 56,
+    // Date | ISO date the follow-up was sent, no later than today and no earlier than the request date. Defaults to today; a later recorded send is preserved. May also be sent in a JSON body. (optional)
+    sentOn: 2013-10-20,
     // string | The follow_up_cycle_key the caller saw. When it no longer matches the request\'s current cycle and a mark already consumed the observed cycle, nothing is written and an already-processed response is returned. A key that differs only because of an unrelated edit does not block the call. May also be sent in a JSON body. (optional)
     observedCycleKey: observedCycleKey_example,
   } satisfies MarkAdminFoiaRequestProcessedFollowupRequest;
@@ -40420,6 +40600,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `number` |  | [Defaults to `undefined`] |
+| **sentOn** | `Date` | ISO date the follow-up was sent, no later than today and no earlier than the request date. Defaults to today; a later recorded send is preserved. May also be sent in a JSON body. | [Optional] [Defaults to `undefined`] |
 | **observedCycleKey** | `string` | The follow_up_cycle_key the caller saw. When it no longer matches the request\&#39;s current cycle and a mark already consumed the observed cycle, nothing is written and an already-processed response is returned. A key that differs only because of an unrelated edit does not block the call. May also be sent in a JSON body. | [Optional] [Defaults to `undefined`] |
 
 ### Return type
@@ -42246,6 +42427,87 @@ example().catch(console.error);
 | **401** | Unauthorized |  -  |
 | **403** | Forbidden - user is not a super admin |  -  |
 | **404** | Not Found |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
+
+
+## replacePendingRequestedItemRiNote
+
+> RequestedItemNoteResponse replacePendingRequestedItemRiNote(requestedItemId, replacePendingRequestedItemRiNoteRequest)
+
+
+
+Replace the reviewed note of one still Pending item. Never creates or appends.
+
+### Example
+
+```ts
+import {
+  Configuration,
+  DefaultApi,
+} from '@winthrop-intelligence/winthrop-client-typescript';
+import type { ReplacePendingRequestedItemRiNoteOperationRequest } from '@winthrop-intelligence/winthrop-client-typescript';
+
+async function example() {
+  console.log("🚀 Testing @winthrop-intelligence/winthrop-client-typescript SDK...");
+  const config = new Configuration({ 
+    // To configure API key authorization: ApiKey
+    apiKey: "YOUR API KEY",
+    // To configure OAuth2 access token for authorization: Oauth2 application
+    accessToken: "YOUR ACCESS TOKEN",
+  });
+  const api = new DefaultApi(config);
+
+  const body = {
+    // number
+    requestedItemId: 56,
+    // ReplacePendingRequestedItemRiNoteRequest
+    replacePendingRequestedItemRiNoteRequest: ...,
+  } satisfies ReplacePendingRequestedItemRiNoteOperationRequest;
+
+  try {
+    const data = await api.replacePendingRequestedItemRiNote(body);
+    console.log(data);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+// Run the test
+example().catch(console.error);
+```
+
+### Parameters
+
+
+| Name | Type | Description  | Notes |
+|------------- | ------------- | ------------- | -------------|
+| **requestedItemId** | `number` |  | [Defaults to `undefined`] |
+| **replacePendingRequestedItemRiNoteRequest** | [ReplacePendingRequestedItemRiNoteRequest](ReplacePendingRequestedItemRiNoteRequest.md) |  | |
+
+### Return type
+
+[**RequestedItemNoteResponse**](RequestedItemNoteResponse.md)
+
+### Authorization
+
+[ApiKey](../README.md#ApiKey), [Oauth2 application](../README.md#Oauth2-application)
+
+### HTTP request headers
+
+- **Content-Type**: `application/json`
+- **Accept**: `application/json`
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+| **200** | Note replaced. Read the item and note again after commit for a fresh version. |  -  |
+| **401** | Unauthorized |  -  |
+| **403** | Forbidden |  -  |
+| **404** | Requested item not found |  -  |
+| **409** | Missing or changed note, changed item, no change or item no longer Pending |  -  |
+| **422** | Invalid note or parameter set |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#api-endpoints) [[Back to Model list]](../README.md#models) [[Back to README]](../README.md)
 
@@ -44217,7 +44479,7 @@ async function example() {
     id: 56,
     // CreateAdminContractRequestContract (optional)
     contract: ...,
-    // CreateAdminContractRequestRawContract (optional)
+    // UpdateAdminContractRequestRawContract (optional)
     rawContract: ...,
   } satisfies UpdateAdminContractRequest;
 
@@ -44240,7 +44502,7 @@ example().catch(console.error);
 |------------- | ------------- | ------------- | -------------|
 | **id** | `number` |  | [Defaults to `undefined`] |
 | **contract** | [CreateAdminContractRequestContract](CreateAdminContractRequestContract.md) |  | [Optional] [Defaults to `undefined`] |
-| **rawContract** | [CreateAdminContractRequestRawContract](CreateAdminContractRequestRawContract.md) |  | [Optional] [Defaults to `undefined`] |
+| **rawContract** | [UpdateAdminContractRequestRawContract](UpdateAdminContractRequestRawContract.md) |  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -45444,7 +45706,7 @@ async function example() {
     changeNote: changeNote_example,
     // CreateAdminIncomeReportRequestIncomeReport (optional)
     incomeReport: ...,
-    // CreateAdminContractRequestRawContract (optional)
+    // UpdateAdminContractRequestRawContract (optional)
     rawContract: ...,
   } satisfies UpdateAdminIncomeReportRequest;
 
@@ -45468,7 +45730,7 @@ example().catch(console.error);
 | **id** | `number` | ID of the income report | [Defaults to `undefined`] |
 | **changeNote** | `string` |  | [Optional] [Defaults to `undefined`] |
 | **incomeReport** | [CreateAdminIncomeReportRequestIncomeReport](CreateAdminIncomeReportRequestIncomeReport.md) |  | [Optional] [Defaults to `undefined`] |
-| **rawContract** | [CreateAdminContractRequestRawContract](CreateAdminContractRequestRawContract.md) |  | [Optional] [Defaults to `undefined`] |
+| **rawContract** | [UpdateAdminContractRequestRawContract](UpdateAdminContractRequestRawContract.md) |  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 
@@ -46884,7 +47146,7 @@ async function example() {
   const body = {
     // number
     id: 56,
-    // CreateAdminContractRequestRawContract (optional)
+    // UpdateAdminContractRequestRawContract (optional)
     rawContract: ...,
   } satisfies UpdateAdminTerminationAgreementRequest;
 
@@ -46906,7 +47168,7 @@ example().catch(console.error);
 | Name | Type | Description  | Notes |
 |------------- | ------------- | ------------- | -------------|
 | **id** | `number` |  | [Defaults to `undefined`] |
-| **rawContract** | [CreateAdminContractRequestRawContract](CreateAdminContractRequestRawContract.md) |  | [Optional] [Defaults to `undefined`] |
+| **rawContract** | [UpdateAdminContractRequestRawContract](UpdateAdminContractRequestRawContract.md) |  | [Optional] [Defaults to `undefined`] |
 
 ### Return type
 

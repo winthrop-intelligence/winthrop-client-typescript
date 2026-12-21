@@ -1,5 +1,5 @@
 
-# PendingGameContractReceiptOccurrencesInner
+# PendingGameContractReceiptOccurrence
 
 
 ## Properties
@@ -15,7 +15,7 @@ Name | Type
 ## Example
 
 ```typescript
-import type { PendingGameContractReceiptOccurrencesInner } from '@winthrop-intelligence/winthrop-client-typescript'
+import type { PendingGameContractReceiptOccurrence } from '@winthrop-intelligence/winthrop-client-typescript'
 
 // TODO: Update the object below with actual values
 const example = {
@@ -24,7 +24,7 @@ const example = {
   "gameIds": null,
   "gameContractId": null,
   "reason": null,
-} satisfies PendingGameContractReceiptOccurrencesInner
+} satisfies PendingGameContractReceiptOccurrence
 
 console.log(example)
 
@@ -33,7 +33,7 @@ const exampleJSON: string = JSON.stringify(example)
 console.log(exampleJSON)
 
 // Parse the JSON string back to an object
-const exampleParsed = JSON.parse(exampleJSON) as PendingGameContractReceiptOccurrencesInner
+const exampleParsed = JSON.parse(exampleJSON) as PendingGameContractReceiptOccurrence
 console.log(exampleParsed)
 ```
 

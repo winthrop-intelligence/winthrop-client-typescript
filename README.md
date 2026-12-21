@@ -1,4 +1,4 @@
-# @winthrop-intelligence/winthrop-client-typescript@1.55.29
+# @winthrop-intelligence/winthrop-client-typescript@1.55.30
 
 A TypeScript SDK client for the api-gateway.default.svc.cluster.local API.
 
@@ -72,6 +72,7 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 *DealsApi* | [**deletePendingDeal**](docs/DealsApi.md#deletependingdeal) | **DELETE** /api/v1/deals/{dealId} | 
 *DealsApi* | [**publishPendingDeal**](docs/DealsApi.md#publishpendingdealoperation) | **POST** /api/v1/deals/{dealId}/publish | 
 *DefaultApi* | [**archiveAdminFoiaLabels**](docs/DefaultApi.md#archiveadminfoialabels) | **POST** /api/v1/admin/foia_labels/{id}/archive | 
+*DefaultApi* | [**attachIncomeReportFile**](docs/DefaultApi.md#attachincomereportfile) | **POST** /api/v1/income_reports/{incomeReportId}/attach_file | 
 *DefaultApi* | [**averageConferenceComp**](docs/DefaultApi.md#averageconferencecomp) | **GET** /api/v1/compensations/average_conference_comp | 
 *DefaultApi* | [**averageDivisionComp**](docs/DefaultApi.md#averagedivisioncomp) | **GET** /api/v1/compensations/average_division_comp | 
 *DefaultApi* | [**averageSchoolComp**](docs/DefaultApi.md#averageschoolcomp) | **GET** /api/v1/compensations/average_school_comp | 
@@ -153,6 +154,7 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 *DefaultApi* | [**createDeskRequest**](docs/DefaultApi.md#createdeskrequestoperation) | **POST** /api/v1/desk_requests | 
 *DefaultApi* | [**createFavorite**](docs/DefaultApi.md#createfavoriteoperation) | **POST** /api/v1/favorites | 
 *DefaultApi* | [**createFavoritesCategory**](docs/DefaultApi.md#createfavoritescategoryoperation) | **POST** /api/v1/favorites_categories | 
+*DefaultApi* | [**createFirstRequestedItemNote**](docs/DefaultApi.md#createfirstrequesteditemnoteoperation) | **POST** /api/v1/requested_items/{requestedItemId}/ri_note/create_if_blank | 
 *DefaultApi* | [**createFoiaLabel**](docs/DefaultApi.md#createfoialabel) | **POST** /api/v1/foia_labels | 
 *DefaultApi* | [**createFoiaRequest**](docs/DefaultApi.md#createfoiarequest) | **POST** /api/v1/foia_requests | 
 *DefaultApi* | [**createFoiaRequestFollowupSentEvent**](docs/DefaultApi.md#createfoiarequestfollowupsentevent) | **POST** /api/v1/admin/foia_requests/{foiaRequestId}/followup_sent_events | Record a sent FOIA follow-up
@@ -608,6 +610,7 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 *DefaultApi* | [**regenerateRawContractPdf**](docs/DefaultApi.md#regeneraterawcontractpdf) | **POST** /api/v1/raw_contracts/{raw_contractId}/regenerate_pdf | 
 *DefaultApi* | [**removeAdminConferenceSchool**](docs/DefaultApi.md#removeadminconferenceschool) | **DELETE** /api/v1/admin/conferences/{id}/remove_school | 
 *DefaultApi* | [**removeAdminUserIntercollegiateAuthorization**](docs/DefaultApi.md#removeadminuserintercollegiateauthorization) | **DELETE** /api/v1/admin/users/{id}/remove_intercollegiate_authorization | 
+*DefaultApi* | [**replacePendingRequestedItemRiNote**](docs/DefaultApi.md#replacependingrequesteditemrinoteoperation) | **PATCH** /api/v1/requested_items/{requestedItemId}/ri_note/replace_pending | 
 *DefaultApi* | [**resolveFrsExport**](docs/DefaultApi.md#resolvefrsexport) | **POST** /api/v1/frs_exports/resolve | 
 *DefaultApi* | [**restoreAdminDeskReport**](docs/DefaultApi.md#restoreadmindeskreport) | **POST** /api/v1/admin/desk_reports/{uuid}/restore | 
 *DefaultApi* | [**retryFrsExport**](docs/DefaultApi.md#retryfrsexport) | **POST** /api/v1/frs_exports/{frsExportId}/retry | 
@@ -729,6 +732,7 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 *MlAthleticApi* | [**predict**](docs/MlAthleticApi.md#predict) | **POST** /ml-athletic/predict | 
 *PendingGameContractsApi* | [**createPendingGameContract**](docs/PendingGameContractsApi.md#creatependinggamecontract) | **POST** /api/v1/pending_game_contracts | 
 *PendingGameContractsApi* | [**deletePendingGameContract**](docs/PendingGameContractsApi.md#deletependinggamecontract) | **DELETE** /api/v1/pending_game_contracts/{raw_contractId} | 
+*PendingGameContractsApi* | [**getPendingGameContractReceipt**](docs/PendingGameContractsApi.md#getpendinggamecontractreceipt) | **GET** /api/v1/pending_game_contracts/{raw_contractId}/receipt | 
 *PendingGameContractsApi* | [**getPendingGameContracts**](docs/PendingGameContractsApi.md#getpendinggamecontracts) | **GET** /api/v1/pending_game_contracts | 
 *PendingGameContractsApi* | [**publishPendingGameContract**](docs/PendingGameContractsApi.md#publishpendinggamecontractoperation) | **POST** /api/v1/pending_game_contracts/{raw_contractId}/publish | 
 *RawContractsApi* | [**createRawContract**](docs/RawContractsApi.md#createrawcontract) | **POST** /api/v1/raw_contracts | 
@@ -1325,6 +1329,8 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 - [CreateFavorite201Response](docs/CreateFavorite201Response.md)
 - [CreateFavoriteRequest](docs/CreateFavoriteRequest.md)
 - [CreateFavoritesCategoryRequest](docs/CreateFavoritesCategoryRequest.md)
+- [CreateFirstRequestedItemNoteRequest](docs/CreateFirstRequestedItemNoteRequest.md)
+- [CreateFirstRequestedItemNoteRequestRiNote](docs/CreateFirstRequestedItemNoteRequestRiNote.md)
 - [CreateFoiaRequestBuilderRequest](docs/CreateFoiaRequestBuilderRequest.md)
 - [CreateFoiaRequestBuilderRequestFoiaRequestBuilder](docs/CreateFoiaRequestBuilderRequestFoiaRequestBuilder.md)
 - [CreateFoiaRequestRequest](docs/CreateFoiaRequestRequest.md)
@@ -1732,6 +1738,8 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 - [HumanOverrideResult](docs/HumanOverrideResult.md)
 - [IdName](docs/IdName.md)
 - [IncomeReport](docs/IncomeReport.md)
+- [IncomeReportAttachFileConflict](docs/IncomeReportAttachFileConflict.md)
+- [IncomeReportAttachedFile](docs/IncomeReportAttachedFile.md)
 - [IncomeReportCollection](docs/IncomeReportCollection.md)
 - [IncomeReportCreate](docs/IncomeReportCreate.md)
 - [IncomeReportInput](docs/IncomeReportInput.md)
@@ -1821,9 +1829,11 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 - [PendingGameContractCollection](docs/PendingGameContractCollection.md)
 - [PendingGameContractErrorsResponse](docs/PendingGameContractErrorsResponse.md)
 - [PendingGameContractReceipt](docs/PendingGameContractReceipt.md)
-- [PendingGameContractReceiptOccurrencesInner](docs/PendingGameContractReceiptOccurrencesInner.md)
+- [PendingGameContractReceiptOccurrence](docs/PendingGameContractReceiptOccurrence.md)
 - [PendingGameContractSkip](docs/PendingGameContractSkip.md)
 - [PendingGameContractSkipSkip](docs/PendingGameContractSkipSkip.md)
+- [PendingGameContractState](docs/PendingGameContractState.md)
+- [PendingGameContractStateReceipt](docs/PendingGameContractStateReceipt.md)
 - [PendingGameContractWrite](docs/PendingGameContractWrite.md)
 - [PendingGameContractWriteExpectedGamesInner](docs/PendingGameContractWriteExpectedGamesInner.md)
 - [PendingGameContractWriteGameContract](docs/PendingGameContractWriteGameContract.md)
@@ -1890,6 +1900,8 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 - [RegenerateRawContractOcrText200Response](docs/RegenerateRawContractOcrText200Response.md)
 - [RegenerateRawContractPdf200Response](docs/RegenerateRawContractPdf200Response.md)
 - [RemoteJobPost](docs/RemoteJobPost.md)
+- [ReplacePendingRequestedItemRiNoteRequest](docs/ReplacePendingRequestedItemRiNoteRequest.md)
+- [ReplacePendingRequestedItemRiNoteRequestRiNote](docs/ReplacePendingRequestedItemRiNoteRequestRiNote.md)
 - [RequestedItem](docs/RequestedItem.md)
 - [RequestedItemCollection](docs/RequestedItemCollection.md)
 - [RequestedItemNote](docs/RequestedItemNote.md)
@@ -2040,6 +2052,7 @@ All URIs are relative to *http://api-gateway.default.svc.cluster.local*
 - [UpdateAdminConferencesRequestConference](docs/UpdateAdminConferencesRequestConference.md)
 - [UpdateAdminConferenceshipsRequest](docs/UpdateAdminConferenceshipsRequest.md)
 - [UpdateAdminConferenceshipsRequestConferenceship](docs/UpdateAdminConferenceshipsRequestConferenceship.md)
+- [UpdateAdminContractRequestRawContract](docs/UpdateAdminContractRequestRawContract.md)
 - [UpdateAdminDealRequest](docs/UpdateAdminDealRequest.md)
 - [UpdateAdminDealRequestDeal](docs/UpdateAdminDealRequestDeal.md)
 - [UpdateAdminDealRequestDealRawContractAttributes](docs/UpdateAdminDealRequestDealRawContractAttributes.md)
@@ -2171,8 +2184,8 @@ This TypeScript SDK client supports the [Fetch API](https://fetch.spec.whatwg.or
 and is automatically generated by the
 [OpenAPI Generator](https://openapi-generator.tech) project:
 
-- API version: `1.55.29`
-- Package version: `1.55.29`
+- API version: `1.55.30`
+- Package version: `1.55.30`
 - Generator version: `7.19.0`
 - Build package: `org.openapitools.codegen.languages.TypeScriptFetchClientCodegen`
 

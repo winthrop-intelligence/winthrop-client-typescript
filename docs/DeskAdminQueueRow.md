@@ -18,6 +18,7 @@ Name | Type
 `askCategory` | string
 `ctaKey` | string
 `sourceReportTitle` | string
+`sourceReportUuid` | string
 `askReceivedAt` | Date
 `dueAt` | Date
 `hasHtml` | boolean
@@ -47,6 +48,7 @@ const example = {
   "askCategory": null,
   "ctaKey": null,
   "sourceReportTitle": null,
+  "sourceReportUuid": null,
   "askReceivedAt": null,
   "dueAt": null,
   "hasHtml": null,

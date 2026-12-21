@@ -9,6 +9,8 @@ Name | Type
 `id` | number
 `schoolId` | number
 `vendorId` | number
+`vendorNames` | Array&lt;string&gt;
+`vendors` | [Array&lt;ContactSearchCoachOptionsCoachesInner&gt;](ContactSearchCoachOptionsCoachesInner.md)
 `startAt` | Date
 `endAt` | Date
 `startOn` | Date
@@ -35,6 +37,8 @@ const example = {
   "id": null,
   "schoolId": null,
   "vendorId": null,
+  "vendorNames": null,
+  "vendors": null,
   "startAt": 2019-01-01T00:00Z,
   "endAt": 2019-01-01T00:00Z,
   "startOn": Tue Jul 01 00:00:00 UTC 2025,
